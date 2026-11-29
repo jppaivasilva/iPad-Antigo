@@ -250,7 +250,8 @@ def agenda(cfg, url):
     cal = icalendar.Calendar.from_ical(baixar(url, timeout=30))
     agora = datetime.now(fuso)
     hoje = agora.date()
-    ate = hoje + timedelta(days=cfg.get("dias_agenda", 14) + 1)
+    ate = hoje + timedelta(days=cfg.get("dias_agenda", 365) + 1)
+    print("Agenda: %d eventos no arquivo do iCloud" % len(cal.walk("VEVENT")), file=sys.stderr)
 
     def local(v):
         if isinstance(v, datetime):
@@ -283,7 +284,8 @@ def agenda(cfg, url):
             e["local"] = lugar[:60]
         saida.append(e)
     saida.sort(key=lambda e: (e["inicio"], not e["dia_todo"], e["titulo"].lower()))
-    return saida[:cfg.get("max_eventos", 8)]
+    print("Agenda: %d compromissos daqui até %s" % (len(saida), ate.isoformat()), file=sys.stderr)
+    return saida[:cfg.get("max_eventos", 60)]
 
 
 def noticias(feed):
