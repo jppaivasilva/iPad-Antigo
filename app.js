@@ -330,9 +330,10 @@
   /* ---------- Agenda (iCloud) ---------- */
   // Próximos compromissos, agrupados por dia. Os horários já vêm no fuso da
   // cidade ("2026-11-26T14:00"), então lemos com dataLocal/getUTC*.
-  // Mostra quantos couberem no cartão e some quando a agenda não está
+  // Mostra quantos couberem no cartão; os outros aparecem nas páginas
+  // seguintes (troca junto com as notícias). Some quando a agenda não está
   // configurada.
-  var agenda = null;
+  var agenda = null, agInicio = 0, agMostrados = 0, agTotal = 0;
   function hm(d) { return dois(d.getUTCHours()) + ':' + dois(d.getUTCMinutes()); }
   function nomeDia(d, hoje) {
     var n = Math.round((d.getTime() - hoje.getTime()) / 86400000);
@@ -346,12 +347,17 @@
     caixa.style.display = '';
     var agora = agoraLocal();
     var hoje = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), agora.getUTCDate()));
-    var diaAtual = null, n = 0, i;
+    var diaAtual = null, n = 0, i, validos = [];
+    for (i = 0; i < agenda.length; i++) { // tira o que já terminou
+      var ini0 = dataLocal(agenda[i].inicio), fim0 = dataLocal(agenda[i].fim);
+      var fimVale = fim0.getTime() > ini0.getTime() ? fim0.getTime() : ini0.getTime() + 3600000;
+      if (fimVale > agora.getTime()) validos.push(agenda[i]);
+    }
+    agTotal = validos.length;
+    if (agInicio >= agTotal) agInicio = 0;
     lista.innerHTML = '';
-    for (i = 0; i < agenda.length; i++) {
-      var e = agenda[i], ini = dataLocal(e.inicio), fim = dataLocal(e.fim);
-      var fimVale = fim.getTime() > ini.getTime() ? fim.getTime() : ini.getTime() + 3600000;
-      if (fimVale <= agora.getTime()) continue; // já terminou
+    for (i = agInicio; i < validos.length; i++) {
+      var e = validos[i], ini = dataLocal(e.inicio), fim = dataLocal(e.fim);
       var dia = ini.getTime() < hoje.getTime() ? hoje :
         new Date(Date.UTC(ini.getUTCFullYear(), ini.getUTCMonth(), ini.getUTCDate()));
       var rotulo = nomeDia(dia, hoje), cab = null;
@@ -388,7 +394,16 @@
       if (cab) diaAtual = rotulo;
       n++;
     }
-    if (!n) lista.innerHTML = '<div class="ag-vazio">Nada marcado nos próximos dias.</div>';
+    agMostrados = n;
+    if (!n) lista.innerHTML = '<div class="ag-vazio">Nada marcado na agenda.</div>';
+    $('agenda-pag').innerHTML = agTotal > n ?
+      '· ' + (agInicio + 1) + (n > 1 ? '–' + (agInicio + n) : '') + ' de ' + agTotal : '';
+    lista.className = '';
+  }
+  function proximaPaginaAgenda() {
+    if (!agenda || agTotal <= agMostrados) return;
+    $('lista-agenda').className = 'sumindo';
+    setTimeout(function () { agInicio += agMostrados; mostrarAgenda(); }, 650);
   }
   window.addEventListener('orientationchange', function () { setTimeout(mostrarAgenda, 500); }, false);
 
@@ -555,5 +570,6 @@
   setInterval(carregarDados, CONFIG.recarregarDadosMin * 60000);
   setInterval(tempoAoVivo, CONFIG.tempoAoVivoMin * 60000);
   setInterval(proximaPagina, CONFIG.trocaNoticiasSeg * 1000);
+  setInterval(proximaPaginaAgenda, CONFIG.trocaNoticiasSeg * 1000);
   setTimeout(function () { location.reload(); }, CONFIG.recarregarPaginaHoras * 3600000);
 })();

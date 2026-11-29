@@ -108,8 +108,8 @@ RSS. Latitude e longitude da sua cidade: procure em https://open-meteo.com/en/do
 | --- | --- | --- |
 | `max_noticias` | 18 | Quantas notícias entram no rodízio. |
 | `max_fotos` | 300 | Quantas fotos da pasta (as mais recentes). |
-| `dias_agenda` | 14 | Quantos dias à frente a agenda olha. |
-| `max_eventos` | 8 | Quantos compromissos aparecem. |
+| `dias_agenda` | 365 | Quantos dias à frente a agenda olha. |
+| `max_eventos` | 60 | Quantos compromissos entram no rodízio da agenda (os que não cabem no cartão aparecem nas páginas seguintes, como as notícias). |
 
 Ajustes da tela (troca das notícias, horário do relógio noturno, troca das
 fotos) ficam no topo de [`app.js`](app.js), no objeto `CONFIG`.

@@ -126,6 +126,8 @@ html.sem-agenda #agenda { display: none; }
 }
 .ag-ev.agora .barra { background: #30d158; }
 .ag-ev.agora .hr { color: #30d158; }
+#lista-agenda { -webkit-transition: opacity .6s; transition: opacity .6s; }
+#lista-agenda.sumindo { opacity: 0; }
 .ag-vazio { font-size: 17px; color: #8e8e93; padding: 14px 0; }
 .ag-mais { font-size: 13px; color: #8e8e93; padding: 4px 0 0 14px; }
 
