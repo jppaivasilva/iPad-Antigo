@@ -339,7 +339,7 @@
     var n = Math.round((d.getTime() - hoje.getTime()) / 86400000);
     if (n <= 0) return 'Hoje';
     if (n === 1) return 'Amanhã';
-    return DIAS_CURTOS[d.getUTCDay()] + ', ' + d.getUTCDate() + ' de ' + MESES[d.getUTCMonth()].slice(0, 3);
+    return DIAS_CURTOS[d.getUTCDay()] + ', ' + d.getUTCDate() + ' de ' + MESES[d.getUTCMonth()].slice(0, 3) + ' de ' + d.getUTCFullYear();
   }
   function mostrarAgenda() {
     var caixa = $('agenda'), lista = $('lista-agenda');
