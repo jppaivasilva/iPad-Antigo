@@ -32,48 +32,84 @@
   }
 
   /* Ícones em SVG (os emojis do iOS 9 aparecem minúsculos) */
-  var AMARELO = '#f2c14e', NUVEM = '#d5dde6', AZUL = '#5aa9e6';
+  /* Tema Pontos: ícones feitos de pontos (traço pontilhado com ponta
+     redonda), em branco e cinza; só o raio da tempestade é vermelho. */
+  var BRANCO = '#f2f2f2', CINZA = '#8c8c8c', VERMELHO = '#ff3b30';
+  var PONTILHADO = ' fill="none" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 7.2"';
   function svgSol(cx, cy, r) {
-    var raios = '', k, ang, x1, y1, x2, y2;
+    var raios = '', k, ang;
     for (k = 0; k < 8; k++) {
       ang = k * Math.PI / 4;
-      x1 = cx + Math.cos(ang) * (r + 4); y1 = cy + Math.sin(ang) * (r + 4);
-      x2 = cx + Math.cos(ang) * (r + 10); y2 = cy + Math.sin(ang) * (r + 10);
-      raios += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+      raios += '<circle cx="' + (cx + Math.cos(ang) * (r + 8)).toFixed(1) + '" cy="' + (cy + Math.sin(ang) * (r + 8)).toFixed(1) + '" r="2.6"/>';
     }
-    return '<g stroke="' + AMARELO + '" stroke-width="3.5" stroke-linecap="round">' + raios + '</g>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + AMARELO + '"/>';
+    return '<g fill="' + BRANCO + '">' + raios + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></g>';
   }
   function svgLua(cx, cy, r) {
-    return '<path fill="#e9e4c8" d="M' + (cx + r * 0.3) + ' ' + (cy - r) + 'A' + r + ' ' + r + ' 0 1 0 ' + (cx + r) + ' ' + (cy + r * 0.35) +
+    return '<path fill="' + BRANCO + '" d="M' + (cx + r * 0.3) + ' ' + (cy - r) + 'A' + r + ' ' + r + ' 0 1 0 ' + (cx + r) + ' ' + (cy + r * 0.35) +
       'A' + (r * 0.8) + ' ' + (r * 0.8) + ' 0 0 1 ' + (cx + r * 0.3) + ' ' + (cy - r) + 'Z"/>';
   }
   function svgNuvem(cor, dy) {
     dy = dy || 0;
-    return '<path fill="' + (cor || NUVEM) + '" d="M18 ' + (48 + dy) + 'H47A10 10 0 0 0 47 ' + (28 + dy) +
+    return '<path stroke="' + (cor || CINZA) + '"' + PONTILHADO + ' d="M18 ' + (48 + dy) + 'H47A10 10 0 0 0 47 ' + (28 + dy) +
       'A14 14 0 0 0 21 ' + (25 + dy) + 'A11.5 11.5 0 0 0 18 ' + (48 + dy) + 'Z"/>';
   }
-  function svgGotas(n, cor) {
+  function svgGotas(n) {
     var g = '', k, x;
     for (k = 0; k < n; k++) {
       x = 22 + k * (24 / Math.max(1, n - 1));
-      g += '<line x1="' + x + '" y1="' + 50 + '" x2="' + (x - 3) + '" y2="' + 58 + '"/>';
+      g += '<circle cx="' + x + '" cy="52" r="2.4"/><circle cx="' + (x - 3) + '" cy="60" r="2.4"/>';
     }
-    return '<g stroke="' + (cor || AZUL) + '" stroke-width="3.5" stroke-linecap="round">' + g + '</g>';
+    return '<g fill="' + BRANCO + '">' + g + '</g>';
   }
   function icone(tipo) {
     var c = '';
-    if (tipo === 'sol') c = svgSol(32, 32, 12);
+    if (tipo === 'sol') c = svgSol(32, 32, 11);
     else if (tipo === 'lua') c = svgLua(30, 32, 16);
-    else if (tipo === 'solnuvem') c = svgSol(40, 22, 9) + svgNuvem(null, 6);
+    else if (tipo === 'solnuvem') c = svgSol(42, 20, 7) + svgNuvem(null, 6);
     else if (tipo === 'luanuvem') c = svgLua(38, 20, 11) + svgNuvem(null, 6);
-    else if (tipo === 'nuvem') c = svgNuvem() ;
-    else if (tipo === 'neblina') c = '<g stroke="' + NUVEM + '" stroke-width="4" stroke-linecap="round"><line x1="12" y1="24" x2="52" y2="24"/><line x1="8" y1="34" x2="48" y2="34"/><line x1="16" y1="44" x2="56" y2="44"/></g>';
+    else if (tipo === 'nuvem') c = svgNuvem(BRANCO);
+    else if (tipo === 'neblina') c = '<g stroke="' + CINZA + '"' + PONTILHADO + '><path d="M12 24H52"/><path d="M8 34H48"/><path d="M16 44H56"/></g>';
     else if (tipo === 'garoa') c = svgNuvem(null, -6) + svgGotas(3);
-    else if (tipo === 'chuva') c = svgNuvem('#b9c4d0', -6) + svgGotas(4);
-    else if (tipo === 'neve') c = svgNuvem(null, -6) + '<g fill="#fff"><circle cx="22" cy="54" r="3"/><circle cx="32" cy="58" r="3"/><circle cx="42" cy="54" r="3"/></g>';
-    else if (tipo === 'tempestade') c = svgNuvem('#9aa6b3', -6) + '<path fill="' + AMARELO + '" d="M34 40L24 54h8l-4 10 12-16h-8l4-8z"/>';
+    else if (tipo === 'chuva') c = svgNuvem(null, -6) + svgGotas(4);
+    else if (tipo === 'neve') c = svgNuvem(null, -6) + '<g fill="' + BRANCO + '"><circle cx="22" cy="54" r="3"/><circle cx="32" cy="59" r="3"/><circle cx="42" cy="54" r="3"/></g>';
+    else if (tipo === 'tempestade') c = svgNuvem(null, -6) + '<path fill="' + VERMELHO + '" d="M34 40L24 54h8l-4 10 12-16h-8l4-8z"/>';
     return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' + c + '</svg>';
+  }
+
+  /* Letreiro de pontos (matriz 5x7, desenhada aqui mesmo): cada caractere
+     vira uma grade de bolinhas; as acesas formam o número e as apagadas
+     ficam bem escuras ao fundo, como num painel de LED. */
+  var MATRIZ = {
+    '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+    '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+    '3': ['#####', '...#.', '..#..', '...#.', '....#', '#...#', '.###.'],
+    '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+    '5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+    '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'],
+    '7': ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+    '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+    '9': ['.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..'],
+    '-': ['...', '...', '...', '###', '...', '...', '...'],
+    '°': ['.#.', '#.#', '.#.', '...', '...', '...', '...'],
+    ':': ['.', '.', 'r', '.', 'r', '.', '.'] // os dois pontos são o ponto vermelho
+  };
+  function letreiro(txt) {
+    var html = '', k, l, c, g, linha;
+    for (k = 0; k < txt.length; k++) {
+      g = MATRIZ[txt.charAt(k)];
+      if (!g) continue;
+      html += '<span class="ch">';
+      for (l = 0; l < g.length; l++) {
+        linha = '';
+        for (c = 0; c < g[l].length; c++) {
+          linha += g[l].charAt(c) === '#' ? '<i class="l"></i>' : g[l].charAt(c) === 'r' ? '<i class="r"></i>' : '<i></i>';
+        }
+        html += '<b>' + linha + '</b>';
+      }
+      html += '</span>';
+    }
+    return html;
   }
 
   function $(id) { return document.getElementById(id); }
@@ -119,8 +155,9 @@
     var hh = dois(d.getUTCHours()), mm = dois(d.getUTCMinutes());
     if (hh + mm !== horaMostrada) {
       horaMostrada = hh + mm;
-      $('hora').innerHTML = $('retratos-hora').innerHTML = hh + ':' + mm;
-      $('data').innerHTML = '<b>' + DIAS[d.getUTCDay()] + '</b>, ' + d.getUTCDate() + ' de ' + MESES[d.getUTCMonth()];
+      $('hora').innerHTML = letreiro(hh + ':' + mm);
+      $('retratos-hora').innerHTML = hh + ':' + mm;
+      $('data').innerHTML = '<b>' + DIAS[d.getUTCDay()].split('-')[0] + '</b> ' + dois(d.getUTCDate()) + ' ' + MESES[d.getUTCMonth()].slice(0, 3);
       virar('cartao-h', hh);
       virar('cartao-m', mm);
       if (agenda) mostrarAgenda(); // tira o que já terminou
@@ -210,7 +247,7 @@
     var c = t.current;
     var k = clima(c.weather_code, c.is_day);
     $('agora-icone').innerHTML = icone(k.i);
-    $('agora-temp').innerHTML = Math.round(c.temperature_2m) + '°';
+    $('agora-temp').innerHTML = letreiro(Math.round(c.temperature_2m) + '°');
     $('agora-desc').innerHTML = k.d;
 
     var dd = t.daily;
