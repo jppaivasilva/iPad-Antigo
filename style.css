@@ -1,18 +1,21 @@
 /* Feito para Safari 9 (iPad 2 / iOS 9): sem CSS grid, sem variáveis,
-   sem backdrop-filter. Visual no estilo iOS: fonte do sistema (San
-   Francisco), cartões arredondados e as cores do modo escuro da Apple.
-   Paleta: fundo #000, cartão rgba(255,255,255,.09), texto #fff,
-   secundário #8e8e93, azul #0a84ff, amarelo #ffd60a, verde #30d158,
-   vermelho #ff453a, ciano #64d2ff. */
+   sem backdrop-filter.
+   Tema "Pontos": fundo preto com uma trama discreta de bolinhas, relógio
+   e temperatura num letreiro de pontos (matriz 5x7 desenhada em app.js),
+   rótulos em letra de máquina (Menlo) e um único acento vermelho: os dois
+   pontos do relógio e o que está acontecendo agora.
+   Paleta: fundo #000, ponto apagado #1c1c1c, texto #f2f2f2,
+   secundário #8c8c8c, linhas #333, vermelho #ff3b30. */
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-box-sizing: border-box; }
 html, body { height: 100%; }
 body {
-  background: #05070c;
-  /* "papel de parede" escuro, como a tela de bloqueio */
-  background: -webkit-linear-gradient(top, #1b2a44 0%, #0c1220 45%, #000 100%);
-  background: linear-gradient(to bottom, #1b2a44 0%, #0c1220 45%, #000 100%);
-  color: #fff;
-  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background-color: #000;
+  /* trama de pontos ao fundo */
+  background-image: -webkit-radial-gradient(center, circle, #161616 1.2px, rgba(0,0,0,0) 1.8px);
+  background-image: radial-gradient(circle at center, #161616 1.2px, rgba(0,0,0,0) 1.8px);
+  -webkit-background-size: 14px 14px; background-size: 14px 14px;
+  color: #f2f2f2;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-weight: 400;
   overflow: hidden;
   -webkit-user-select: none;
@@ -22,38 +25,61 @@ body {
 }
 #painel {
   height: 100%;
-  padding: 14px 20px 6px;
+  padding: 18px 22px 6px;
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-transition: opacity 2s; transition: opacity 2s;
 }
 
-/* Cartões (como os widgets do iOS) */
-#horas, #dias, #noticias, #agenda {
-  background: #161a22;
-  background: rgba(255,255,255,0.09);
-  border-radius: 16px;
-  margin-top: 10px;
+/* Letra de máquina para rótulos, horas e números pequenos */
+#data, #cidade, #agora-extra, .rot, .h .t, .d .t, .chuva, .titulo-secao,
+.ag-dia, .ag-ev .hr, #lista-noticias .fonte, #lista-noticias .quando, #rodape, #entrada {
+  font-family: Menlo, "Courier New", Courier, monospace;
 }
 
-/* Topo: relógio de tela de bloqueio + tempo agora */
+/* Letreiro de pontos: cada <span class="ch"> é um caractere, cada <b> uma
+   linha e cada <i> uma bolinha (acesa .l, vermelha .r, apagada sem classe) */
+.mx { white-space: nowrap; }
+.mx .ch { display: inline-block; vertical-align: top; }
+.mx b { display: block; font-size: 0; line-height: 0; white-space: nowrap; }
+.mx i { display: inline-block; border-radius: 50%; background: #1c1c1c; }
+.mx i.l { background: #f2f2f2; }
+.mx i.r { background: #ff3b30; }
+/* relógio grande: bolinha de 14px, passo de 18px */
+#hora .ch { margin-right: 14px; }
+#hora i { width: 14px; height: 14px; margin: 0 4px 4px 0; }
+/* temperatura agora: bolinha de 8px */
+#agora-temp .ch { margin-right: 7px; }
+#agora-temp i { width: 8px; height: 8px; margin: 0 2px 2px 0; }
+
+/* Cartões: só uma moldura pontilhada, sem fundo */
+#horas, #dias, #noticias, #agenda {
+  border: 2px dotted #3a3a3a;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+/* Topo: relógio de pontos + tempo agora */
 #topo {
   display: -webkit-flex; display: flex;
   -webkit-justify-content: space-between; justify-content: space-between;
   -webkit-align-items: flex-start; align-items: flex-start;
-  padding: 0 6px;
+  padding: 0 4px;
 }
-#hora { font-size: 112px; line-height: 1; font-weight: 200; letter-spacing: -3px; }
-#data { font-size: 24px; color: #8e8e93; margin-top: 6px; font-weight: 400; }
-#data b { color: #fff; font-weight: 600; }
+#hora { height: 126px; }
+#data { font-size: 20px; color: #8c8c8c; margin-top: 14px; text-transform: uppercase; letter-spacing: 3px; }
+#data b { color: #f2f2f2; font-weight: 400; }
+/* o ponto vermelho antes da data */
+#data:before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; margin-right: 12px; vertical-align: 2px; }
 
-#agora { text-align: right; padding-top: 6px; }
-.agora-linha { font-size: 70px; line-height: 1; font-weight: 200; }
-#agora-icone { display: inline-block; width: 74px; height: 74px; margin-right: 4px; vertical-align: -10px; }
+#agora { text-align: right; padding-top: 4px; }
+.agora-linha { height: 70px; }
+#agora-icone { display: inline-block; width: 70px; height: 70px; margin-right: 14px; vertical-align: top; }
 #agora-icone svg, .ic svg { width: 100%; height: 100%; display: block; }
-#agora-desc { font-size: 22px; margin-top: 4px; font-weight: 600; }
-#agora-extra { font-size: 17px; color: #8e8e93; margin-top: 4px; line-height: 1.45; }
-#cidade { font-size: 13px; color: #8e8e93; margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+#agora-temp { display: inline-block; vertical-align: top; padding-top: 4px; }
+#agora-desc { font-size: 22px; margin-top: 10px; font-weight: 500; }
+#agora-extra { font-size: 14px; color: #8c8c8c; margin-top: 4px; line-height: 1.6; }
+#cidade { font-size: 12px; color: #8c8c8c; margin-top: 2px; text-transform: uppercase; letter-spacing: 3px; }
 
 /* Próximas horas e próximos dias */
 #horas, #dias {
@@ -64,74 +90,73 @@ body {
   -webkit-flex: 1; flex: 1;
   text-align: center;
 }
-#dias .d { border-left: 1px solid rgba(255,255,255,0.08); }
+#dias .d { border-left: 2px dotted #2a2a2a; }
 #dias .d:first-child { border-left: 0; }
-.h .rot, .d .rot { font-size: 14px; color: #8e8e93; font-weight: 600; }
-.h .ic { width: 34px; height: 34px; margin: 2px auto; }
-.h .t { font-size: 21px; font-weight: 500; }
-.h .chuva, .d .chuva { font-size: 13px; color: #64d2ff; height: 16px; font-weight: 600; }
-.d .ic { width: 38px; height: 38px; margin: 2px auto; }
-.d .t { font-size: 19px; font-weight: 500; }
-.d .t .min { color: #8e8e93; }
-#horas .h:first-child .rot, #dias .d.hoje .rot { color: #fff; }
+.h .rot, .d .rot { font-size: 13px; color: #8c8c8c; text-transform: uppercase; letter-spacing: 1px; }
+.h .ic { width: 34px; height: 34px; margin: 3px auto; }
+.h .t { font-size: 19px; }
+.h .chuva, .d .chuva { font-size: 12px; color: #8c8c8c; height: 16px; }
+.d .ic { width: 38px; height: 38px; margin: 3px auto; }
+.d .t { font-size: 17px; }
+.d .t .min { color: #8c8c8c; }
+#horas .h:first-child .rot, #dias .d.hoje .rot { color: #f2f2f2; }
 
 /* Parte de baixo: agenda à esquerda, notícias à direita */
 #baixo {
   -webkit-flex: 1; flex: 1;
   min-height: 0;
-  margin-top: 10px;
+  margin-top: 12px;
   display: -webkit-flex; display: flex;
 }
 #baixo #noticias, #baixo #agenda { margin-top: 0; }
 
-/* Agenda: como o widget "A seguir" do Calendário do iOS */
 #agenda {
   width: 330px;
-  margin-right: 10px;
+  margin-right: 12px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
   padding: 10px 16px 0;
   overflow: hidden;
 }
 html.sem-agenda #agenda { display: none; }
 .ag-dia {
-  font-size: 13px; font-weight: 700; color: #ff453a;
-  text-transform: uppercase; letter-spacing: 0.5px;
+  font-size: 12px; color: #f2f2f2;
+  text-transform: uppercase; letter-spacing: 2px;
   padding: 10px 0 2px;
 }
-.ag-dia.outro { color: #8e8e93; }
+.ag-dia.outro { color: #8c8c8c; }
 .ag-ev {
   display: -webkit-flex; display: flex;
   padding: 6px 0;
 }
+/* a barra lateral vira uma fila de pontinhos */
 .ag-ev .barra {
-  width: 4px; border-radius: 2px; background: #0a84ff;
-  margin-right: 10px;
+  width: 4px; margin-right: 12px;
+  border-left: 4px dotted #5a5a5a;
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
 .ag-ev .hr {
   width: 58px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
-  font-size: 17px; font-weight: 600; line-height: 1.25;
+  font-size: 15px; line-height: 1.35;
 }
-.ag-ev .hr small { display: block; font-size: 14px; font-weight: 400; color: #8e8e93; }
-.ag-ev .hr.todo { font-size: 13px; color: #8e8e93; font-weight: 600; padding-top: 2px; line-height: 1.2; }
+.ag-ev .hr small { display: block; font-size: 13px; color: #8c8c8c; }
+.ag-ev .hr.todo { font-size: 12px; color: #8c8c8c; padding-top: 2px; line-height: 1.25; text-transform: uppercase; }
 .ag-ev .tx { -webkit-flex: 1; flex: 1; min-width: 0; }
 .ag-ev .nome {
   font-size: 18px; font-weight: 500; line-height: 1.25;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .ag-ev .lugar {
-  font-size: 14px; color: #8e8e93; line-height: 1.3;
+  font-size: 14px; color: #8c8c8c; line-height: 1.3;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.ag-ev.agora .barra { background: #30d158; }
-.ag-ev.agora .hr { color: #30d158; }
+.ag-ev.agora .barra { border-left-color: #ff3b30; }
+.ag-ev.agora .hr { color: #ff3b30; }
 #lista-agenda { -webkit-transition: opacity .6s; transition: opacity .6s; }
 #lista-agenda.sumindo { opacity: 0; }
-.ag-vazio { font-size: 17px; color: #8e8e93; padding: 14px 0; }
-.ag-mais { font-size: 13px; color: #8e8e93; padding: 4px 0 0 14px; }
+.ag-vazio { font-size: 17px; color: #8c8c8c; padding: 14px 0; }
+.ag-mais { font-size: 13px; color: #8c8c8c; padding: 4px 0 0 14px; }
 
-/* Notícias: lista agrupada, como em Ajustes/Notícias */
 #noticias {
   -webkit-flex: 1; flex: 1;
   padding: 10px 16px 0;
@@ -140,42 +165,41 @@ html.sem-agenda #agenda { display: none; }
   min-width: 0;
 }
 .titulo-secao {
-  font-size: 13px; color: #8e8e93; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.5px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  font-size: 12px; color: #8c8c8c;
+  text-transform: uppercase; letter-spacing: 3px;
+  padding-bottom: 7px;
+  border-bottom: 2px dotted #333;
 }
-/* Cotação do dólar, discreta, na mesma linha do título das notícias */
-#dolar { float: right; line-height: 16px; margin-top: -1px; }
-#dolar b { font-size: 16px; color: #fff; font-weight: 600; letter-spacing: 0; margin-left: 6px; }
-#dolar .var { margin-left: 8px; letter-spacing: 0; }
-#dolar .sobe { color: #ff453a; }
-#dolar .desce { color: #30d158; }
+#dolar { float: right; line-height: 16px; margin-top: -1px; letter-spacing: 1px; }
+#dolar b { font-size: 15px; color: #f2f2f2; font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+#dolar .var { margin-left: 8px; letter-spacing: 0; color: #f2f2f2; }
 #lista-noticias { list-style: none; -webkit-transition: opacity .6s; transition: opacity .6s; }
 #lista-noticias.sumindo { opacity: 0; }
 #lista-noticias li {
-  font-size: 21px; line-height: 1.28; font-weight: 500;
-  padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+  font-size: 21px; line-height: 1.28; font-weight: 400;
+  padding: 10px 0; border-bottom: 2px dotted #262626;
   overflow: hidden;
 }
 #lista-noticias li.com-img { min-height: 92px; }
 #lista-noticias .mini {
   float: left; width: 108px; height: 72px;
-  margin-right: 14px; border-radius: 10px;
-  background: rgba(255,255,255,0.08);
+  margin-right: 14px; border-radius: 4px;
+  background: #111;
+  /* foto em preto e branco, para não brigar com o tema */
+  -webkit-filter: grayscale(100%); filter: grayscale(100%);
 }
 #lista-noticias .texto { overflow: hidden; }
 #lista-noticias li:last-child { border-bottom: 0; }
 #lista-noticias .fonte {
   display: block;
-  font-size: 13px; color: #ff9f0a; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.5px;
-  line-height: 1.2; margin-bottom: 2px;
+  font-size: 11px; color: #8c8c8c;
+  text-transform: uppercase; letter-spacing: 2px;
+  line-height: 1.3; margin-bottom: 3px;
 }
-#lista-noticias .quando { white-space: nowrap; font-size: 14px; color: #8e8e93; margin-left: 6px; font-weight: 400; }
+#lista-noticias .quando { white-space: nowrap; font-size: 13px; color: #5f5f5f; margin-left: 8px; }
 
-#rodape { font-size: 12px; color: #636366; text-align: right; padding: 5px 6px 0; }
-#rodape.alerta { color: #ff453a; }
+#rodape { font-size: 11px; color: #4a4a4a; text-align: right; padding: 5px 6px 0; letter-spacing: 1px; }
+#rodape.alerta { color: #ff3b30; }
 
 /* Fotos: segunda tela, entra deslizando da direita (como as telas do iOS) */
 #retratos {
@@ -190,12 +214,12 @@ html.sem-agenda #agenda { display: none; }
 #retratos-vazio {
   display: none;
   position: absolute; top: 45%; left: 0; right: 0;
-  text-align: center; font-size: 24px; color: #8e8e93;
+  text-align: center; font-size: 24px; color: #8c8c8c;
 }
 /* Pontinhos de página, como na tela inicial do iOS */
 #pontos { position: fixed; bottom: 6px; left: 50%; width: 40px; margin-left: -20px; text-align: center; z-index: 5; }
 #pontos span { display: inline-block; width: 7px; height: 7px; margin: 0 4px; border-radius: 50%; background: rgba(255,255,255,.3); }
-#pontos span:first-child, #pontos.fotos span:last-child { background: rgba(255,255,255,.9); }
+#pontos span:first-child, #pontos.fotos span:last-child { background: #ff3b30; }
 #pontos.fotos span:first-child { background: rgba(255,255,255,.3); }
 html.trancado #pontos { display: none; }
 #retratos .foto {
@@ -208,7 +232,7 @@ html.trancado #pontos { display: none; }
 #retratos .foto.visivel { opacity: 1; }
 #retratos-hora {
   position: absolute; right: 24px; bottom: 18px;
-  font-size: 48px; font-weight: 200; color: #fff;
+  font-size: 44px; font-weight: 300; color: #fff; font-family: Menlo, "Courier New", monospace;
   text-shadow: 0 1px 6px rgba(0,0,0,0.8);
 }
 
@@ -268,7 +292,7 @@ html.trancado #pontos { display: none; }
 @-webkit-keyframes cai-baixo { from { -webkit-transform: rotateX(90deg); background: #0b0b0b; } to { -webkit-transform: rotateX(0); background: #161616; } }
 @keyframes cai-baixo { from { transform: rotateX(90deg); background: #0b0b0b; } to { transform: rotateX(0); background: #161616; } }
 
-/* Tela de senha (como o "Digite a senha" do iOS) */
+/* Tela de senha */
 #entrada { display: none; }
 html.trancado #painel, html.trancado #retratos { visibility: hidden; }
 html.trancado #entrada {
@@ -277,23 +301,26 @@ html.trancado #entrada {
   width: 360px; margin-left: -180px;
   text-align: center;
 }
-#entrada-titulo { font-size: 34px; font-weight: 700; margin-bottom: 22px; }
+#entrada-titulo { font-size: 22px; text-transform: uppercase; letter-spacing: 8px; margin-bottom: 26px; }
+#entrada-titulo:before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #ff3b30; margin-right: 14px; vertical-align: 2px; }
 #entrada-senha, #entrada-botao {
   display: block; width: 100%;
-  font: inherit; font-size: 20px;
-  padding: 13px 16px; border-radius: 12px;
+  font: inherit; font-size: 18px; letter-spacing: 2px;
+  padding: 13px 16px; border-radius: 6px;
   -webkit-appearance: none;
 }
-#entrada-senha { border: 0; background: #1c1f26; background: rgba(255,255,255,0.12); color: #fff; }
-#entrada-botao { margin-top: 12px; border: 0; background: #0a84ff; color: #fff; font-weight: 600; }
+#entrada-senha { border: 2px dotted #4a4a4a; background: #000; color: #f2f2f2; }
+#entrada-botao { margin-top: 12px; border: 0; background: #f2f2f2; color: #000; text-transform: uppercase; }
 #entrada-botao[disabled] { opacity: 0.5; }
-#entrada-msg { margin-top: 14px; font-size: 16px; color: #8e8e93; min-height: 22px; }
+#entrada-msg { margin-top: 14px; font-size: 14px; color: #8c8c8c; min-height: 22px; }
 
 /* Retrato (768 x 1024) */
 @media (orientation: portrait) {
   #topo { -webkit-flex-direction: column; flex-direction: column; }
   #agora { text-align: left; padding-top: 12px; }
-  #hora { font-size: 140px; }
+  #hora { height: 154px; }
+  #hora .ch { margin-right: 18px; }
+  #hora i { width: 17px; height: 17px; margin: 0 5px 5px 0; }
   #horas .h:nth-child(n+8) { display: none; }
   #agenda { width: 290px; }
   /* relógio noturno: um cartão em cima do outro */
