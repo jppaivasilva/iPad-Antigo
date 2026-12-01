@@ -72,7 +72,7 @@ Detalhes que fazem diferença no iPad 2:
 | --- | --- |
 | [`index.html`](index.html) | Estrutura das telas: painel, fotos, relógio noturno e senha. |
 | [`app.js`](app.js) | Tudo que roda no iPad: relógio, troca de telas, leitura e decifragem de `dados.txt`. Ajustes da tela no objeto `CONFIG`, no topo. |
-| [`style.css`](style.css) | Visual no estilo iOS, com cores de reserva para o Safari antigo. |
+| [`style.css`](style.css) | Tema "Pontos": fundo preto pontilhado, cartões com moldura de pontos e um acento vermelho, com cores de reserva para o Safari antigo. O relógio e a temperatura são desenhados em bolinhas por `letreiro()` em `app.js`. |
 | [`relogio.html`](relogio.html) | Relógio de cartões sozinho, para o iPhone (estilo e script dentro do próprio arquivo). |
 | [`sjcl.js`](sjcl.js) | Biblioteca de criptografia que funciona no Safari 9. |
 | [`config.json`](config.json) | Cidade, coordenadas, fuso, feeds de notícias e limites (notícias, fotos, dias da agenda). |
