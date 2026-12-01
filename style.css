@@ -236,11 +236,9 @@ html.trancado #pontos { display: none; }
   text-shadow: 0 1px 6px rgba(0,0,0,0.8);
 }
 
-/* Modo noturno: relógio de cartões que viram (flip clock), tela inteira.
-   Cada cartão tem 4 metades: as duas fixas mostram o número novo em cima e
-   o velho embaixo; na virada, a aba de cima (número velho) cai até ficar de
-   lado e a aba de baixo (número novo) termina de cair. Só transform 3D com
-   prefixo -webkit-, que o Safari 9 anima pela placa de vídeo. */
+/* Modo noturno: relógio grande de pontos, tela inteira, um pouco mais
+   apagado que o de dia para não iluminar o quarto. Quando o minuto muda,
+   as bolinhas acesas aparecem devagar. */
 #noturno {
   display: none;
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -251,46 +249,19 @@ html.trancado #pontos { display: none; }
 }
 #noturno.ligado { display: block; }
 #noturno.visivel { opacity: 1; }
-#flip {
-  position: absolute; top: 50%; left: 50%;
-  width: 920px; height: 400px; margin: -200px 0 0 -460px;
+#noite {
+  position: absolute; top: 50%; left: 0; right: 0;
+  height: 274px; margin-top: -137px;
+  text-align: center;
 }
-.cartao {
-  position: relative; float: left;
-  width: 440px; height: 400px;
-  -webkit-perspective: 1400px; perspective: 1400px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 700; font-size: 300px; letter-spacing: -6px;
-  color: #d9d9d9;
-}
-#cartao-m { margin-left: 40px; }
-.cartao .metade, .cartao .aba {
-  position: absolute; left: 0; right: 0; height: 50%;
-  overflow: hidden;
-  background: #1a1a1a;
-}
-.cartao .cima { top: 0; border-radius: 26px 26px 0 0; }
-.cartao .baixo { bottom: 0; border-radius: 0 0 26px 26px; background: #161616; }
-.cartao span { display: block; height: 400px; line-height: 400px; text-align: center; }
-.cartao .baixo span { margin-top: -200px; }
-/* risco do meio, onde o cartão dobra */
-.cartao:after {
-  content: ''; position: absolute; left: 0; right: 0; top: 50%;
-  height: 4px; margin-top: -2px; background: #000; z-index: 4;
-}
-.cartao .aba {
-  display: none; z-index: 3;
-  -webkit-backface-visibility: hidden; backface-visibility: hidden;
-}
-.cartao .aba.cima { -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
-.cartao .aba.baixo { -webkit-transform-origin: 50% 0; transform-origin: 50% 0; -webkit-transform: rotateX(90deg); transform: rotateX(90deg); }
-.cartao.virando .aba { display: block; }
-.cartao.virando .aba.cima { -webkit-animation: cai-cima .3s ease-in both; animation: cai-cima .3s ease-in both; }
-.cartao.virando .aba.baixo { -webkit-animation: cai-baixo .3s .3s ease-out both; animation: cai-baixo .3s .3s ease-out both; }
-@-webkit-keyframes cai-cima { from { -webkit-transform: rotateX(0); background: #1a1a1a; } to { -webkit-transform: rotateX(-90deg); background: #0d0d0d; } }
-@keyframes cai-cima { from { transform: rotateX(0); background: #1a1a1a; } to { transform: rotateX(-90deg); background: #0d0d0d; } }
-@-webkit-keyframes cai-baixo { from { -webkit-transform: rotateX(90deg); background: #0b0b0b; } to { -webkit-transform: rotateX(0); background: #161616; } }
-@keyframes cai-baixo { from { transform: rotateX(90deg); background: #0b0b0b; } to { transform: rotateX(0); background: #161616; } }
+#noite .ln { display: inline-block; vertical-align: top; }
+#noite .deitado { display: none; }
+#noite .ch { margin: 0 9px; }
+#noite i { width: 30px; height: 30px; margin: 0 8px 8px 0; background: #0f0f0f; }
+#noite i.l { background: #cfcfcf; -webkit-animation: acende 1.2s ease-out; animation: acende 1.2s ease-out; }
+#noite i.r { background: #d8322a; }
+@-webkit-keyframes acende { from { background: #0f0f0f; } to { background: #cfcfcf; } }
+@keyframes acende { from { background: #0f0f0f; } to { background: #cfcfcf; } }
 
 /* Tela de senha */
 #entrada { display: none; }
@@ -323,12 +294,13 @@ html.trancado #entrada {
   #hora i { width: 17px; height: 17px; margin: 0 5px 5px 0; }
   #horas .h:nth-child(n+8) { display: none; }
   #agenda { width: 290px; }
-  /* relógio noturno: um cartão em cima do outro */
-  #flip { width: 600px; height: 900px; margin: -450px 0 0 -300px; }
-  .cartao { width: 600px; height: 430px; font-size: 330px; }
-  .cartao span { height: 430px; line-height: 430px; }
-  .cartao .baixo span { margin-top: -215px; }
-  #cartao-m { margin: 40px 0 0 0; }
+  /* relógio noturno: horas em cima, minutos embaixo */
+  #noite { height: 870px; margin-top: -435px; }
+  #noite .ln { display: block; }
+  #noite .pe { display: none; }
+  #noite .deitado { display: block; margin: 16px 0 44px; }
+  #noite .ch { margin: 0 15px; }
+  #noite i { width: 44px; height: 44px; margin: 0 10px 10px 0; }
 }
 /* Paisagem: menos horas para caber */
 @media (orientation: landscape) {
