@@ -92,7 +92,8 @@
     '9': ['.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..'],
     '-': ['...', '...', '...', '###', '...', '...', '...'],
     '°': ['.#.', '#.#', '.#.', '...', '...', '...', '...'],
-    ':': ['.', '.', 'r', '.', 'r', '.', '.'] // os dois pontos são o ponto vermelho
+    ':': ['.', '.', 'r', '.', 'r', '.', '.'], // os dois pontos são o ponto vermelho
+    '~': ['.r.r.'] // os dois pontos deitados (relógio da noite em retrato)
   };
   function letreiro(txt) {
     var html = '', k, l, c, g, linha;
@@ -158,8 +159,7 @@
       $('hora').innerHTML = letreiro(hh + ':' + mm);
       $('retratos-hora').innerHTML = hh + ':' + mm;
       $('data').innerHTML = '<b>' + DIAS[d.getUTCDay()].split('-')[0] + '</b> ' + dois(d.getUTCDate()) + ' ' + MESES[d.getUTCMonth()].slice(0, 3);
-      virar('cartao-h', hh);
-      virar('cartao-m', mm);
+      relogioNoite(hh, mm);
       if (agenda) mostrarAgenda(); // tira o que já terminou
     }
     var h = d.getUTCHours();
@@ -173,33 +173,17 @@
     setTimeout(tique, 1000 - (agoraMs() % 1000));
   }
 
-  /* ---------- Modo noturno: relógio de cartões que viram ---------- */
+  /* ---------- Modo noturno: relógio grande de pontos ---------- */
   // Entra sozinho das 23h às 6h. Um toque sai; à noite ele volta depois de
   // alguns minutos sem tocar. De dia, um toque no painel abre o relógio.
+  // Em paisagem fica numa linha (hh:mm); em retrato, horas em cima e minutos
+  // embaixo, com os dois pontos vermelhos deitados entre eles.
   var noturnoManual = null, eraNoite = null, noturnoLigado = false;
-  function metades(cls, v) {
-    return '<div class="' + cls + '"><span>' + v + '</span></div>';
-  }
-  function virar(id, v) {
-    var c = $(id), antes = c.getAttribute('data-v');
-    if (antes === v) return;
-    c.setAttribute('data-v', v);
-    if (antes === null || !noturnoLigado) { // sem animação (primeira vez ou escondido)
-      c.className = 'cartao';
-      c.innerHTML = metades('metade cima', v) + metades('metade baixo', v);
-      return;
-    }
-    // fixas: novo em cima, velho embaixo; abas: velho caindo, depois o novo
-    c.className = 'cartao';
-    c.innerHTML = metades('metade cima', v) + metades('metade baixo', antes) +
-      metades('aba cima', antes) + metades('aba baixo', v);
-    void c.offsetWidth; // reinicia a animação
-    c.className = 'cartao virando';
-    setTimeout(function () {
-      if (c.getAttribute('data-v') !== v) return;
-      c.className = 'cartao';
-      c.innerHTML = metades('metade cima', v) + metades('metade baixo', v);
-    }, 700);
+  function relogioNoite(hh, mm) {
+    $('noite').innerHTML = '<div class="ln">' + letreiro(hh) + '</div>' +
+      '<div class="ln sep pe">' + letreiro(':') + '</div>' +
+      '<div class="ln sep deitado">' + letreiro('~') + '</div>' +
+      '<div class="ln">' + letreiro(mm) + '</div>';
   }
   function mostrarNoturno(sim) {
     if (sim === noturnoLigado) return;

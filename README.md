@@ -28,7 +28,7 @@ das APIs. Então ele não faz quase nada sozinho:
 | --- | --- |
 | **Painel** (principal) | Relógio sem segundos e data; tempo agora, próximas horas e 6 dias; cartão **Agenda** com os próximos compromissos; **Notícias** com miniatura quando há imagem; cotação do **dólar** ao lado do título das notícias. |
 | **Fotos** | **Deslize o painel para a esquerda** e entra o porta-retratos, trocando a foto a cada 15 s. **Deslize para a direita** para voltar. Os pontinhos no rodapé mostram em qual tela você está. Para testar, abra o endereço com `#fotos` no fim. |
-| **Relógio noturno** | Das **23h às 6h** a tela vira um relógio grande de cartões que viram a cada minuto (flip clock). **Toque** para voltar ao painel; à noite ele volta sozinho depois de 5 min sem tocar. De dia, um toque no painel abre o relógio e outro fecha. |
+| **Relógio noturno** | Das **23h às 6h** a tela vira um relógio grande de pontos, um pouco mais apagado, com os dois pontos vermelhos (em retrato, horas em cima e minutos embaixo). **Toque** para voltar ao painel; à noite ele volta sozinho depois de 5 min sem tocar. De dia, um toque no painel abre o relógio e outro fecha. |
 | **Senha** | Na primeira vez o iPad pede a senha e se lembra dela. |
 
 **Relógio para o iPhone.** O mesmo relógio de cartões também existe sozinho em
