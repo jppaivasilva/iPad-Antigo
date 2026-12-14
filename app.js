@@ -13,7 +13,7 @@
     retratosTrocaSeg: 15,       // fotos (deslize para a esquerda) trocam a cada 15 s
     // Câmeras (deslize para a direita): imagens do go2rtc da casa. O iPad
     // tenta os endereços em ordem e fica com o primeiro que responder.
-    camerasEnderecos: ['http://IP-DA-REDE-DE-CASA:1984', 'http://100.120.205.15:1984'],
+    camerasEnderecos: ['http://192.168.16.31:1984', 'http://100.120.205.15:1984'],
     cameras: [
       { nome: 'Garagem', src: 'garagem_sd' },
       { nome: 'Portão', src: 'portao1_sd' },
