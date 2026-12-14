@@ -10,7 +10,18 @@
     noiteInicio: 23,            // relógio noturno entra sozinho às 23h…
     noiteFim: 6,                // …e sai às 6h
     noiteVoltaMin: 5,           // à noite, depois de sair com um toque, volta após 5 min parado
-    retratosTrocaSeg: 15        // fotos (deslize para a esquerda) trocam a cada 15 s
+    retratosTrocaSeg: 15,       // fotos (deslize para a esquerda) trocam a cada 15 s
+    // Câmeras (deslize para a direita): imagens do go2rtc da casa. O iPad
+    // tenta os endereços em ordem e fica com o primeiro que responder.
+    camerasEnderecos: ['http://IP-DA-REDE-DE-CASA:1984', 'http://100.120.205.15:1984'],
+    cameras: [
+      { nome: 'Garagem', src: 'garagem_sd' },
+      { nome: 'Portão', src: 'portao1_sd' },
+      { nome: 'Porta', src: 'porta2_sd' }
+    ],
+    camGrandeSeg: 1,            // a câmera grande atualiza a cada 1 s…
+    camPequenaSeg: 3,           // …as pequenas a cada 3 s
+    camSemSinalSeg: 15          // sem imagem nova por 15 s: "sem sinal"
   };
 
   var DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
@@ -157,7 +168,7 @@
     if (hh + mm !== horaMostrada) {
       horaMostrada = hh + mm;
       $('hora').innerHTML = letreiro(hh + ':' + mm);
-      $('retratos-hora').innerHTML = hh + ':' + mm;
+      $('retratos-hora').innerHTML = $('cam-hora').innerHTML = hh + ':' + mm;
       $('data').innerHTML = '<b>' + DIAS[d.getUTCDay()].split('-')[0] + '</b> ' + dois(d.getUTCDate()) + ' ' + MESES[d.getUTCMonth()].slice(0, 3);
       relogioNoite(hh, mm);
       if (agenda) mostrarAgenda(); // tira o que já terminou
@@ -167,7 +178,7 @@
       ? (h >= CONFIG.noiteInicio || h < CONFIG.noiteFim)
       : (h >= CONFIG.noiteInicio && h < CONFIG.noiteFim);
     if (noite !== eraNoite) { eraNoite = noite; noturnoManual = null; } // 23h e 6h: volta ao automático
-    if (noite && noturnoManual === false && !retratosAbertos &&
+    if (noite && noturnoManual === false && !retratosAbertos && !camerasAbertas &&
         Date.now() - ultimoToque > CONFIG.noiteVoltaMin * 60000) noturnoManual = null;
     mostrarNoturno(chave !== null && (noturnoManual === null ? noite : noturnoManual));
     setTimeout(tique, 1000 - (agoraMs() % 1000));
@@ -191,6 +202,7 @@
     var n = $('noturno');
     if (sim) {
       fecharRetratos(); // não fica decifrando fotos por baixo
+      fecharCameras();  // nem puxando imagem das câmeras
       n.className = 'ligado';
       setTimeout(function () { if (noturnoLigado) n.className = 'ligado visivel'; }, 30);
     } else {
@@ -199,7 +211,8 @@
     }
   }
 
-  // Deslizar para a esquerda abre as fotos; para a direita volta ao painel.
+  // Três telas: câmeras · painel · fotos. Deslizar para a esquerda vai para
+  // a tela da direita; para a direita, para a da esquerda.
   // Um toque no relógio noturno sai dele; um toque no painel abre o relógio.
   var ultimoToque = 0, toqueX = 0, toqueY = 0;
   document.addEventListener('touchstart', function (e) {
@@ -214,10 +227,12 @@
     if (noturnoLigado) { noturnoManual = false; mostrarNoturno(false); return; }
     var t = e.changedTouches[0], dx = t.clientX - toqueX, dy = t.clientY - toqueY;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { // deslizou
-      if (dx < 0) abrirRetratos(); else fecharRetratos();
+      if (dx < 0) { if (!fecharCameras()) abrirRetratos(); }
+      else if (!fecharRetratos()) abrirCameras();
       return;
     }
     if (Math.abs(dx) > 15 || Math.abs(dy) > 15 || retratosAbertos) return; // só toque no painel
+    if (camerasAbertas) { tocarCamera(t.clientX, t.clientY); return; }
     noturnoManual = true;
     mostrarNoturno(true);
   }, false);
@@ -494,6 +509,138 @@
     return true;
   }
 
+  /* ---------- Câmeras ---------- */
+  // Tela à esquerda do painel. As imagens vêm direto do go2rtc que roda
+  // em casa (/api/frame.jpeg: uma foto JPEG por pedido), então só aparecem
+  // com o iPad no Wi-Fi de casa; nada passa pelo GitHub. Cada câmera pede a
+  // próxima foto só quando a anterior chegou, para não acumular pedidos no
+  // Safari antigo. Fora desta tela não se baixa nada.
+  var camerasAbertas = false, camBase = null, camGeracao = 0, camOrdem = [0, 1, 2], camTimer = null;
+  var camUltima = [0, 0, 0];
+  function urlFrame(base, i) {
+    return base + '/api/frame.jpeg?src=' + encodeURIComponent(CONFIG.cameras[i].src) + '&t=' + Date.now();
+  }
+  // Tenta todos os endereços ao mesmo tempo; o primeiro que der imagem vence.
+  function acharBase(ger) {
+    var achou = false;
+    CONFIG.camerasEnderecos.forEach(function (base) {
+      var img = new Image();
+      img.onload = function () {
+        img.onload = img.onerror = null;
+        if (achou || camBase || ger !== camGeracao) return;
+        achou = true; camBase = base;
+        for (var i = 0; i < CONFIG.cameras.length; i++) puxarCamera(i, ger);
+      };
+      img.onerror = function () { img.onload = img.onerror = null; };
+      img.src = urlFrame(base, 0);
+    });
+    setTimeout(function () { // nenhum respondeu: tenta de novo daqui a pouco
+      if (!achou && ger === camGeracao) {
+        estadoCameras();
+        acharBase(ger);
+      }
+    }, 10000);
+  }
+  function puxarCamera(i, ger) {
+    if (ger !== camGeracao) return;
+    var img = new Image(), url = urlFrame(camBase, i), fim = false;
+    function proxima() {
+      if (fim) return;
+      fim = true; img.onload = img.onerror = null;
+      var grande = camOrdem[0] === i;
+      setTimeout(function () { puxarCamera(i, ger); },
+        (grande ? CONFIG.camGrandeSeg : CONFIG.camPequenaSeg) * 1000);
+    }
+    img.onload = function () {
+      if (ger !== camGeracao) { fim = true; return; }
+      var c = $('cam-' + i);
+      c.getElementsByTagName('img')[0].src = url;
+      camUltima[i] = Date.now();
+      c.className = c.className.replace(/ vivo| tem/g, '') + ' tem vivo';
+      proxima();
+    };
+    img.onerror = proxima;
+    setTimeout(proxima, 10000); // não ficou pendurado
+    img.src = url;
+  }
+  function estadoCameras() {
+    if (!camerasAbertas) return;
+    var agora = Date.now(), vivas = 0;
+    for (var i = 0; i < CONFIG.cameras.length; i++) {
+      var c = $('cam-' + i), viva = agora - camUltima[i] < CONFIG.camSemSinalSeg * 1000;
+      if (viva) vivas++;
+      else {
+        c.className = c.className.replace(/ vivo/g, '');
+        c.getElementsByTagName('div')[1].innerHTML = camUltima[i] ? 'sem sinal' : (camBase ? 'conectando…' : 'fora de casa');
+      }
+    }
+    var e = $('cam-estado');
+    if (!camBase) {
+      e.className = 'alerta';
+      e.innerHTML = 'sem acesso às câmeras.<br>elas só aparecem no Wi-Fi de casa.';
+    } else {
+      e.className = vivas < CONFIG.cameras.length ? 'alerta' : '';
+      e.innerHTML = 'ao vivo · ' + vivas + ' de ' + CONFIG.cameras.length + ' câmeras';
+    }
+  }
+  function posicionarCameras() {
+    var classes = ['grande', 'p1', 'p2'];
+    for (var k = 0; k < camOrdem.length; k++) {
+      var c = $('cam-' + camOrdem[k]);
+      c.className = 'cam ' + classes[k] + (/ tem/.test(c.className) ? ' tem' : '') + (/ vivo/.test(c.className) ? ' vivo' : '');
+    }
+  }
+  // Toque numa câmera pequena: ela vira a grande.
+  function tocarCamera(x, y) {
+    for (var k = 1; k < camOrdem.length; k++) {
+      var r = $('cam-' + camOrdem[k]).getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        var t = camOrdem[0]; camOrdem[0] = camOrdem[k]; camOrdem[k] = t;
+        posicionarCameras();
+        return;
+      }
+    }
+  }
+  function abrirCameras() {
+    if (camerasAbertas) return;
+    camerasAbertas = true;
+    camGeracao++;
+    for (var i = 0; i < CONFIG.cameras.length; i++) {
+      $('cam-' + i).getElementsByTagName('span')[0].innerHTML = esc(CONFIG.cameras[i].nome);
+      camUltima[i] = 0;
+    }
+    posicionarCameras();
+    estadoCameras();
+    $('cam-estado').className = ''; $('cam-estado').innerHTML = 'procurando as câmeras…';
+    var c = $('cameras');
+    c.className = 'ligado';
+    $('pontos').className = 'cameras';
+    setTimeout(function () { if (camerasAbertas) c.className = 'ligado dentro'; }, 30);
+    if (camBase) for (i = 0; i < CONFIG.cameras.length; i++) puxarCamera(i, camGeracao);
+    else acharBase(camGeracao);
+    camTimer = setInterval(estadoCameras, 2000);
+  }
+  function fecharCameras() {
+    if (!camerasAbertas) return false;
+    camerasAbertas = false;
+    camGeracao++; // para os pedidos em andamento
+    clearInterval(camTimer);
+    var c = $('cameras');
+    c.className = 'ligado';
+    $('pontos').className = '';
+    setTimeout(function () {
+      if (camerasAbertas) return;
+      c.className = '';
+      for (var i = 0; i < CONFIG.cameras.length; i++) {
+        var el = $('cam-' + i);
+        el.getElementsByTagName('img')[0].removeAttribute('src');
+        el.className = el.className.replace(/ vivo| tem/g, '');
+        el.getElementsByTagName('div')[1].innerHTML = 'conectando…';
+      }
+    }, 500);
+    return true;
+  }
+
   /* ---------- Senha ----------
      O site é público, mas só mostra a tela de senha: dados.txt e as fotos
      vão cifrados (AES-CCM). A chave sai da senha (PBKDF2, igual ao
@@ -514,6 +661,7 @@
     chave = aes = null;
     guardarChave(null);
     fecharRetratos();
+    fecharCameras();
     document.documentElement.className = 'trancado';
     $('entrada-msg').innerHTML = msg || '';
     $('entrada-botao').disabled = false;
@@ -586,7 +734,11 @@
 
   tique();
   var guardada = lerChave();
-  if (guardada) { usarChave(guardada); document.documentElement.className = ''; carregarDados(); }
+  if (guardada) {
+    usarChave(guardada); document.documentElement.className = ''; carregarDados();
+    // Abrir o endereço com #cameras mostra as câmeras logo (para testar)
+    if (location.hash === '#cameras') setTimeout(abrirCameras, 1500);
+  }
   else trancar();
   setInterval(carregarDados, CONFIG.recarregarDadosMin * 60000);
   setInterval(tempoAoVivo, CONFIG.tempoAoVivoMin * 60000);
