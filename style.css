@@ -217,10 +217,11 @@ html.sem-agenda #agenda { display: none; }
   text-align: center; font-size: 24px; color: #8c8c8c;
 }
 /* Pontinhos de página, como na tela inicial do iOS */
-#pontos { position: fixed; bottom: 6px; left: 50%; width: 40px; margin-left: -20px; text-align: center; z-index: 5; }
+/* três telas: câmeras · painel · fotos */
+#pontos { position: fixed; bottom: 6px; left: 50%; width: 60px; margin-left: -30px; text-align: center; z-index: 5; }
 #pontos span { display: inline-block; width: 7px; height: 7px; margin: 0 4px; border-radius: 50%; background: rgba(255,255,255,.3); }
-#pontos span:first-child, #pontos.fotos span:last-child { background: #ff3b30; }
-#pontos.fotos span:first-child { background: rgba(255,255,255,.3); }
+#pontos span:nth-child(2), #pontos.fotos span:nth-child(3), #pontos.cameras span:nth-child(1) { background: #ff3b30; }
+#pontos.fotos span:nth-child(2), #pontos.cameras span:nth-child(2) { background: rgba(255,255,255,.3); }
 html.trancado #pontos { display: none; }
 #retratos .foto {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0;
@@ -235,6 +236,59 @@ html.trancado #pontos { display: none; }
   font-size: 44px; font-weight: 300; color: #fff; font-family: Menlo, "Courier New", monospace;
   text-shadow: 0 1px 6px rgba(0,0,0,0.8);
 }
+
+/* Câmeras: tela à esquerda do painel, entra deslizando da esquerda.
+   Uma câmera grande em cima e duas pequenas embaixo (toque numa pequena
+   para trocar com a grande). Caixas em 16:9 com medida fixa, porque o
+   Safari 9 não tem object-fit. */
+#cameras {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #000;
+  background-image: -webkit-radial-gradient(center, circle, #161616 1.2px, rgba(0,0,0,0) 1.8px);
+  background-image: radial-gradient(circle at center, #161616 1.2px, rgba(0,0,0,0) 1.8px);
+  -webkit-background-size: 14px 14px; background-size: 14px 14px;
+  display: none;
+  -webkit-transform: translate3d(-100%, 0, 0); transform: translate3d(-100%, 0, 0);
+  -webkit-transition: -webkit-transform .45s ease-out; transition: transform .45s ease-out;
+}
+#cameras.ligado { display: block; }
+#cameras.dentro { -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+.cam {
+  position: absolute; overflow: hidden;
+  background: #0b0b0b; border-radius: 6px;
+  -webkit-transition: all .35s ease-out; transition: all .35s ease-out;
+}
+.cam img { display: block; width: 100%; height: 100%; visibility: hidden; opacity: .35; }
+.cam.tem img { visibility: visible; }   /* já chegou alguma imagem */
+.cam.vivo img { opacity: 1; }           /* sem sinal: a última imagem fica apagada */
+.cam-rot {
+  position: absolute; top: 10px; left: 10px;
+  padding: 5px 10px 5px 8px; border-radius: 4px;
+  background: rgba(0,0,0,.6); color: #f2f2f2;
+  font: 12px Menlo, "Courier New", monospace; letter-spacing: 2px; text-transform: uppercase;
+}
+.cam-rot i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #4a4a4a; vertical-align: 0; }
+.cam.vivo .cam-rot i { background: #ff3b30; }
+.cam-msg {
+  position: absolute; top: 50%; left: 0; right: 0; margin-top: -10px;
+  text-align: center; color: #5f5f5f;
+  font: 14px Menlo, "Courier New", monospace; letter-spacing: 2px; text-transform: uppercase;
+}
+.cam.vivo .cam-msg { display: none; }
+.cam.grande .cam-rot { font-size: 14px; top: 14px; left: 14px; }
+#cam-info { position: absolute; font-family: Menlo, "Courier New", monospace; }
+#cam-titulo { font-size: 13px; color: #8c8c8c; text-transform: uppercase; letter-spacing: 4px; }
+#cam-titulo:before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; margin-right: 10px; vertical-align: 1px; }
+#cam-hora { font-size: 54px; font-weight: 300; color: #f2f2f2; letter-spacing: 2px; margin: 6px 0 4px; }
+#cam-estado { font-size: 12px; color: #8c8c8c; letter-spacing: 1px; line-height: 1.5; }
+#cam-estado.alerta { color: #ff3b30; }
+#cam-dica { font-size: 11px; color: #4a4a4a; letter-spacing: 1px; margin-top: 8px; }
+
+/* Paisagem (1024 x 768) */
+.cam.grande { left: 16px; top: 16px; width: 992px; height: 558px; z-index: 1; }
+.cam.p1 { left: 16px; top: 586px; width: 298px; height: 168px; }
+.cam.p2 { left: 326px; top: 586px; width: 298px; height: 168px; }
+#cam-info { left: 652px; top: 592px; width: 356px; }
 
 /* Modo noturno: relógio grande de pontos, tela inteira, um pouco mais
    apagado que o de dia para não iluminar o quarto. Quando o minuto muda,
@@ -265,7 +319,7 @@ html.trancado #pontos { display: none; }
 
 /* Tela de senha */
 #entrada { display: none; }
-html.trancado #painel, html.trancado #retratos { visibility: hidden; }
+html.trancado #painel, html.trancado #retratos, html.trancado #cameras { visibility: hidden; }
 html.trancado #entrada {
   display: block;
   position: fixed; top: 20%; left: 50%;
@@ -301,6 +355,13 @@ html.trancado #entrada {
   #noite .deitado { display: block; margin: 16px 0 44px; }
   #noite .ch { margin: 0 15px; }
   #noite i { width: 44px; height: 44px; margin: 0 10px 10px 0; }
+  /* câmeras em retrato */
+  .cam.grande { left: 16px; top: 16px; width: 736px; height: 414px; }
+  .cam.p1 { left: 16px; top: 442px; width: 362px; height: 204px; }
+  .cam.p2 { left: 390px; top: 442px; width: 362px; height: 204px; }
+  #cam-info { left: 16px; top: 680px; width: 736px; text-align: center; }
+  #cam-hora { font-size: 96px; margin: 18px 0 10px; }
+  #cam-estado { font-size: 14px; }
 }
 /* Paisagem: menos horas para caber */
 @media (orientation: landscape) {
