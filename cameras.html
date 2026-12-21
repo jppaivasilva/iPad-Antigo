@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Câmeras</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Câmeras">
+<!--
+  Página só de câmeras, para rodar em casa (não no GitHub Pages).
+  O Ubuntu serve este arquivo em http://192.168.16.31:8080/ e o go2rtc
+  fica na porta 1984 da mesma máquina. Como tudo é http, o Safari 9 do
+  iPad não bloqueia as imagens (dentro do painel https ele bloqueia).
+  ES5 puro, mesmo visual "Pontos" do painel. Veja o README.
+-->
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background-color: #000;
+  background-image: -webkit-radial-gradient(center, circle, #161616 1.2px, rgba(0,0,0,0) 1.8px);
+  background-image: radial-gradient(circle at center, #161616 1.2px, rgba(0,0,0,0) 1.8px);
+  -webkit-background-size: 14px 14px; background-size: 14px 14px;
+  color: #f2f2f2; overflow: hidden;
+  font-family: Menlo, "Courier New", Courier, monospace;
+  -webkit-user-select: none; -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-font-smoothing: antialiased;
+}
+.cam {
+  position: absolute; overflow: hidden;
+  background: #0b0b0b; border-radius: 6px;
+  -webkit-transition: all .35s ease-out; transition: all .35s ease-out;
+}
+.cam img { display: block; width: 100%; height: 100%; visibility: hidden; opacity: .35; }
+.cam.tem img { visibility: visible; }   /* já chegou alguma imagem */
+.cam.vivo img { opacity: 1; }           /* sem sinal: a última imagem fica apagada */
+.cam-rot {
+  position: absolute; top: 10px; left: 10px;
+  padding: 5px 10px 5px 8px; border-radius: 4px;
+  background: rgba(0,0,0,.6); color: #f2f2f2;
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+}
+.cam-rot i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #4a4a4a; }
+.cam.vivo .cam-rot i { background: #ff3b30; }
+.cam-msg {
+  position: absolute; top: 50%; left: 0; right: 0; margin-top: -10px;
+  text-align: center; color: #5f5f5f; font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+}
+.cam.vivo .cam-msg { display: none; }
+.cam.grande .cam-rot { font-size: 14px; top: 14px; left: 14px; }
+#info { position: absolute; }
+#titulo { font-size: 13px; color: #8c8c8c; text-transform: uppercase; letter-spacing: 4px; }
+#titulo:before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; margin-right: 10px; vertical-align: 1px; }
+#hora { font-size: 54px; font-weight: 300; letter-spacing: 2px; margin: 6px 0 4px; }
+#estado { font-size: 12px; color: #8c8c8c; letter-spacing: 1px; line-height: 1.5; }
+#estado.alerta { color: #ff3b30; }
+#dica { font-size: 11px; color: #4a4a4a; letter-spacing: 1px; margin-top: 8px; }
+
+/* Paisagem (1024 x 768) */
+.cam.grande { left: 16px; top: 16px; width: 992px; height: 558px; z-index: 1; }
+.cam.p1 { left: 16px; top: 586px; width: 298px; height: 168px; }
+.cam.p2 { left: 326px; top: 586px; width: 298px; height: 168px; }
+#info { left: 652px; top: 592px; width: 356px; }
+/* Retrato (768 x 1024) */
+@media (orientation: portrait) {
+  .cam.grande { left: 16px; top: 16px; width: 736px; height: 414px; }
+  .cam.p1 { left: 16px; top: 442px; width: 362px; height: 204px; }
+  .cam.p2 { left: 390px; top: 442px; width: 362px; height: 204px; }
+  #info { left: 16px; top: 680px; width: 736px; text-align: center; }
+  #hora { font-size: 96px; margin: 18px 0 10px; }
+  #estado { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="cam grande" id="cam-0"><img alt=""><div class="cam-rot"><i></i><span></span></div><div class="cam-msg">conectando…</div></div>
+<div class="cam p1" id="cam-1"><img alt=""><div class="cam-rot"><i></i><span></span></div><div class="cam-msg">conectando…</div></div>
+<div class="cam p2" id="cam-2"><img alt=""><div class="cam-rot"><i></i><span></span></div><div class="cam-msg">conectando…</div></div>
+<div id="info">
+  <div id="titulo">Câmeras</div>
+  <div id="hora"></div>
+  <div id="estado">procurando as câmeras…</div>
+  <div id="dica">toque numa câmera pequena para ampliar</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var CONFIG = {
+    // go2rtc na mesma máquina que serve esta página, porta 1984
+    go2rtc: 'http://' + (location.hostname || '192.168.16.31') + ':1984',
+    cameras: [
+      { nome: 'Garagem', src: 'garagem_sd' },
+      { nome: 'Portão', src: 'portao1_sd' },
+      { nome: 'Porta', src: 'porta2_sd' }
+    ],
+    grandeSeg: 1,        // a câmera grande atualiza a cada 1 s…
+    pequenaSeg: 3,       // …as pequenas a cada 3 s
+    semSinalSeg: 15,     // sem imagem nova por 15 s: "sem sinal"
+    recarregarHoras: 6   // evita vazamento de memória no Safari antigo
+  };
+  var ordem = [0, 1, 2], ultima = [0, 0, 0];
+
+  function $(id) { return document.getElementById(id); }
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+
+  function relogio() {
+    var d = new Date();
+    $('hora').innerHTML = dois(d.getHours()) + ':' + dois(d.getMinutes());
+    setTimeout(relogio, 60000 - d.getSeconds() * 1000 - d.getMilliseconds() + 50);
+  }
+
+  // Cada câmera pede a próxima foto só quando a anterior chegou, para não
+  // acumular pedidos no Safari antigo.
+  function puxar(i) {
+    var img = new Image(), fim = false,
+      url = CONFIG.go2rtc + '/api/frame.jpeg?src=' + encodeURIComponent(CONFIG.cameras[i].src) + '&t=' + Date.now();
+    function proxima() {
+      if (fim) return;
+      fim = true; img.onload = img.onerror = null;
+      setTimeout(function () { puxar(i); },
+        (ordem[0] === i ? CONFIG.grandeSeg : CONFIG.pequenaSeg) * 1000);
+    }
+    img.onload = function () {
+      var c = $('cam-' + i);
+      c.getElementsByTagName('img')[0].src = url;
+      ultima[i] = Date.now();
+      c.className = c.className.replace(/ vivo| tem/g, '') + ' tem vivo';
+      proxima();
+    };
+    img.onerror = proxima;
+    setTimeout(proxima, 10000); // não fica pendurado
+    img.src = url;
+  }
+
+  function estado() {
+    var agora = Date.now(), vivas = 0, alguma = false;
+    for (var i = 0; i < CONFIG.cameras.length; i++) {
+      var c = $('cam-' + i);
+      if (ultima[i]) alguma = true;
+      if (agora - ultima[i] < CONFIG.semSinalSeg * 1000) { vivas++; continue; }
+      c.className = c.className.replace(/ vivo/g, '');
+      c.getElementsByTagName('div')[1].innerHTML = ultima[i] ? 'sem sinal' : 'conectando…';
+    }
+    var e = $('estado');
+    if (!alguma) {
+      e.className = 'alerta';
+      e.innerHTML = 'sem resposta do go2rtc.<br>o ubuntu de casa está ligado?';
+    } else {
+      e.className = vivas < CONFIG.cameras.length ? 'alerta' : '';
+      e.innerHTML = 'ao vivo · ' + vivas + ' de ' + CONFIG.cameras.length + ' câmeras';
+    }
+  }
+
+  function posicionar() {
+    var classes = ['grande', 'p1', 'p2'];
+    for (var k = 0; k < ordem.length; k++) {
+      var c = $('cam-' + ordem[k]);
+      c.className = 'cam ' + classes[k] + (/ tem/.test(c.className) ? ' tem' : '') + (/ vivo/.test(c.className) ? ' vivo' : '');
+    }
+  }
+
+  // Toque numa câmera pequena: ela vira a grande.
+  var tx = 0, ty = 0;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, false);
+  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, false); // sem "elástico"
+  document.addEventListener('touchend', function (e) {
+    e.preventDefault(); // sem o "click" repetido que o iOS manda depois
+    var t = e.changedTouches[0];
+    if (Math.abs(t.clientX - tx) > 15 || Math.abs(t.clientY - ty) > 15) return;
+    tocar(t.clientX, t.clientY);
+  }, false);
+  document.addEventListener('click', function (e) { tocar(e.clientX, e.clientY); }, false); // computador
+  function tocar(x, y) {
+    for (var k = 1; k < ordem.length; k++) {
+      var r = $('cam-' + ordem[k]).getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        var t = ordem[0]; ordem[0] = ordem[k]; ordem[k] = t;
+        posicionar();
+        return;
+      }
+    }
+  }
+
+  for (var i = 0; i < CONFIG.cameras.length; i++) {
+    $('cam-' + i).getElementsByTagName('span')[0].innerHTML = CONFIG.cameras[i].nome;
+    puxar(i);
+  }
+  relogio();
+  setTimeout(estado, 4000);
+  setInterval(estado, 2000);
+  setTimeout(function () { location.reload(); }, CONFIG.recarregarHoras * 3600000);
+})();
+</script>
+</body>
+</html>
