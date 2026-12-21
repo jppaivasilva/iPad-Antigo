@@ -516,13 +516,13 @@
   // próxima foto só quando a anterior chegou, para não acumular pedidos no
   // Safari antigo. Fora desta tela não se baixa nada.
   var camerasAbertas = false, camBase = null, camGeracao = 0, camOrdem = [0, 1, 2], camTimer = null;
-  var camUltima = [0, 0, 0];
+  var camUltima = [0, 0, 0], camFalhou = false;
   function urlFrame(base, i) {
     return base + '/api/frame.jpeg?src=' + encodeURIComponent(CONFIG.cameras[i].src) + '&t=' + Date.now();
   }
   // Tenta todos os endereços ao mesmo tempo; o primeiro que der imagem vence.
   function acharBase(ger) {
-    var achou = false;
+    var achou = false, erros = 0;
     CONFIG.camerasEnderecos.forEach(function (base) {
       var img = new Image();
       img.onload = function () {
@@ -531,7 +531,14 @@
         achou = true; camBase = base;
         for (var i = 0; i < CONFIG.cameras.length; i++) puxarCamera(i, ger);
       };
-      img.onerror = function () { img.onload = img.onerror = null; };
+      img.onerror = function () {
+        img.onload = img.onerror = null;
+        // todos recusaram (fora de casa ou bloqueado): mostra o botão já
+        if (++erros === CONFIG.camerasEnderecos.length && !camBase && ger === camGeracao) {
+          camFalhou = true;
+          estadoCameras();
+        }
+      };
       img.src = urlFrame(base, 0);
     });
     setTimeout(function () { // nenhum respondeu: tenta de novo daqui a pouco
@@ -577,7 +584,9 @@
     var e = $('cam-estado');
     if (!camBase) {
       e.className = 'alerta';
-      e.innerHTML = 'sem acesso às câmeras.<br>elas só aparecem no Wi-Fi de casa.';
+      e.innerHTML = 'as imagens não abrem aqui dentro.';
+      camFalhou = true;
+      if (!/sem-base/.test($('cameras').className)) $('cameras').className += ' sem-base';
     } else {
       e.className = vivas < CONFIG.cameras.length ? 'alerta' : '';
       e.innerHTML = 'ao vivo · ' + vivas + ' de ' + CONFIG.cameras.length + ' câmeras';
@@ -615,7 +624,7 @@
     var c = $('cameras');
     c.className = 'ligado';
     $('pontos').className = 'cameras';
-    setTimeout(function () { if (camerasAbertas) c.className = 'ligado dentro'; }, 30);
+    setTimeout(function () { if (camerasAbertas) c.className = 'ligado dentro' + (camFalhou && !camBase ? ' sem-base' : ''); }, 30);
     if (camBase) for (i = 0; i < CONFIG.cameras.length; i++) puxarCamera(i, camGeracao);
     else acharBase(camGeracao);
     camTimer = setInterval(estadoCameras, 2000);

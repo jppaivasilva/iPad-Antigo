@@ -27,7 +27,7 @@ das APIs. Então ele não faz quase nada sozinho:
 | Tela | O que mostra |
 | --- | --- |
 | **Painel** (principal) | Relógio sem segundos e data; tempo agora, próximas horas e 6 dias; cartão **Agenda** com os próximos compromissos; **Notícias** com miniatura quando há imagem; cotação do **dólar** ao lado do título das notícias. |
-| **Câmeras** | **Deslize o painel para a direita** e entram as câmeras: uma grande em cima e duas pequenas embaixo (toque numa pequena para ampliar). A grande atualiza a cada 1 s e as pequenas a cada 3 s. As imagens vêm **direto do go2rtc** que roda no Ubuntu de casa, então só aparecem com o iPad no Wi-Fi de casa; fora de casa a tela avisa. **Deslize para a esquerda** para voltar. Para testar, abra o endereço com `#cameras` no fim. |
+| **Câmeras** | **Deslize o painel para a direita** e entram as câmeras: uma grande em cima e duas pequenas embaixo (toque numa pequena para ampliar). A grande atualiza a cada 1 s e as pequenas a cada 3 s. As imagens vêm **direto do go2rtc** que roda no Ubuntu de casa. O Safari do iPad bloqueia imagem `http` dentro do painel `https`; quando isso acontece, a aba mostra o botão **Abrir câmeras**, que leva à página [`cameras.html`](cameras.html) servida pelo próprio Ubuntu (veja abaixo). **Deslize para a esquerda** para voltar. Para testar, abra o endereço com `#cameras` no fim. |
 | **Fotos** | **Deslize o painel para a esquerda** e entra o porta-retratos, trocando a foto a cada 15 s. **Deslize para a direita** para voltar. Os pontinhos no rodapé mostram em qual tela você está. Para testar, abra o endereço com `#fotos` no fim. |
 | **Relógio noturno** | Das **23h às 6h** a tela vira um relógio grande de pontos, um pouco mais apagado, com os dois pontos vermelhos (em retrato, horas em cima e minutos embaixo). **Toque** para voltar ao painel; à noite ele volta sozinho depois de 5 min sem tocar. De dia, um toque no painel abre o relógio e outro fecha. |
 | **Senha** | Na primeira vez o iPad pede a senha e se lembra dela. |
@@ -204,3 +204,35 @@ Impressão digital SHA-256: `96:BC:EC:06:…:BD:DF:08:C6`.
 PAINEL_SENHA=teste python3 scripts/gerar_dados.py   # gera dados.txt (fotos só com os segredos do Drive)
 python3 -m http.server 8000      # abra http://localhost:8000
 ```
+
+## Página de câmeras no Ubuntu de casa
+
+[`cameras.html`](cameras.html) é a mesma tela de câmeras, sozinha e em `http`,
+para o iPad não bloquear as imagens. Ela busca as fotos no go2rtc da mesma
+máquina (porta 1984). Um servidorzinho do Python a entrega na porta 8080 e
+baixa a versão mais nova do GitHub sempre que o Ubuntu liga:
+
+```sh
+mkdir -p ~/painel-cameras
+sudo tee /etc/systemd/system/painel-cameras.service >/dev/null <<FIM
+[Unit]
+Description=Pagina de cameras do painel do iPad
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$USER
+ExecStartPre=-/usr/bin/curl -fsSL -o /home/$USER/painel-cameras/index.html https://raw.githubusercontent.com/jppaivasilva/iPad-Antigo/main/cameras.html
+ExecStart=/usr/bin/python3 -m http.server 8080 --directory /home/$USER/painel-cameras
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+FIM
+sudo systemctl enable --now painel-cameras
+```
+
+No iPad, abra `http://192.168.16.31:8080/` e use **Compartilhar › Adicionar à
+Tela de Início** para ter o ícone **Câmeras** em tela cheia. Depois de mudar
+`cameras.html` no GitHub, `sudo systemctl restart painel-cameras` pega a versão
+nova.

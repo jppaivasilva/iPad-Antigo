@@ -283,6 +283,15 @@ html.trancado #pontos { display: none; }
 #cam-estado { font-size: 12px; color: #8c8c8c; letter-spacing: 1px; line-height: 1.5; }
 #cam-estado.alerta { color: #ff3b30; }
 #cam-dica { font-size: 11px; color: #4a4a4a; letter-spacing: 1px; margin-top: 8px; }
+/* Sem imagens aqui (o Safari bloqueia http dentro do painel https):
+   botão para a página de câmeras servida pelo Ubuntu de casa */
+#cam-abrir {
+  display: none; margin-top: 10px; padding: 9px 16px; border-radius: 6px;
+  background: #f2f2f2; color: #000; text-decoration: none;
+  font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+}
+#cameras.sem-base #cam-abrir { display: inline-block; }
+#cameras.sem-base #cam-dica { display: none; }
 
 /* Paisagem (1024 x 768) */
 .cam.grande { left: 16px; top: 16px; width: 992px; height: 558px; z-index: 1; }
