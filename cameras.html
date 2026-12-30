@@ -96,10 +96,11 @@ body {
     ],
     grandeSeg: 1,        // a câmera grande atualiza a cada 1 s…
     pequenaSeg: 3,       // …as pequenas a cada 3 s
-    semSinalSeg: 15,     // sem imagem nova por 15 s: "sem sinal"
+    esperaSeg: 20,       // espera até 20 s por cada foto (o go2rtc leva 5 a 7 s)
+    semSinalSeg: 30,     // sem imagem nova por 30 s: "sem sinal"
     recarregarHoras: 6   // evita vazamento de memória no Safari antigo
   };
-  var ordem = [0, 1, 2], ultima = [0, 0, 0];
+  var ordem = [0, 1, 2], ultima = [0, 0, 0], inicio = Date.now();
 
   function $(id) { return document.getElementById(id); }
   function dois(n) { return (n < 10 ? '0' : '') + n; }
@@ -117,11 +118,14 @@ body {
       url = CONFIG.go2rtc + '/api/frame.jpeg?src=' + encodeURIComponent(CONFIG.cameras[i].src) + '&t=' + Date.now();
     function proxima() {
       if (fim) return;
-      fim = true; img.onload = img.onerror = null;
+      fim = true; img.onerror = null;
       setTimeout(function () { puxar(i); },
         (ordem[0] === i ? CONFIG.grandeSeg : CONFIG.pequenaSeg) * 1000);
     }
+    // Mostra a foto mesmo se ela chegar depois do tempo de espera (o go2rtc
+    // leva 5 a 7 s por foto); só não pede outra se já pediu.
     img.onload = function () {
+      img.onload = null;
       var c = $('cam-' + i);
       c.getElementsByTagName('img')[0].src = url;
       ultima[i] = Date.now();
@@ -129,7 +133,7 @@ body {
       proxima();
     };
     img.onerror = proxima;
-    setTimeout(proxima, 10000); // não fica pendurado
+    setTimeout(proxima, CONFIG.esperaSeg * 1000); // não fica pendurado
     img.src = url;
   }
 
@@ -143,6 +147,7 @@ body {
       c.getElementsByTagName('div')[1].innerHTML = ultima[i] ? 'sem sinal' : 'conectando…';
     }
     var e = $('estado');
+    if (!alguma && agora - inicio < CONFIG.esperaSeg * 1000) return; // ainda na primeira foto
     if (!alguma) {
       e.className = 'alerta';
       e.innerHTML = 'sem resposta do go2rtc.<br>o ubuntu de casa está ligado?';
@@ -187,7 +192,6 @@ body {
     puxar(i);
   }
   relogio();
-  setTimeout(estado, 4000);
   setInterval(estado, 2000);
   setTimeout(function () { location.reload(); }, CONFIG.recarregarHoras * 3600000);
 })();
