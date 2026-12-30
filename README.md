@@ -3,7 +3,7 @@
 Transforma um **iPad 2 (iOS 9, Safari 9)**, que já não roda quase nenhum app
 nem site moderno, em um painel de parede sempre ligado com **relógio, tempo,
 agenda da Apple, notícias, cotação do dólar, porta-retratos** com fotos do
-Google Drive e as **câmeras da casa**.
+Google Drive.
 
 ## A ideia
 
@@ -27,7 +27,6 @@ das APIs. Então ele não faz quase nada sozinho:
 | Tela | O que mostra |
 | --- | --- |
 | **Painel** (principal) | Relógio sem segundos e data; tempo agora, próximas horas e 6 dias; cartão **Agenda** com os próximos compromissos; **Notícias** com miniatura quando há imagem; cotação do **dólar** ao lado do título das notícias. |
-| **Câmeras** | **Deslize o painel para a direita** e entram as câmeras: uma grande em cima e duas pequenas embaixo (toque numa pequena para ampliar). A grande atualiza a cada 1 s e as pequenas a cada 3 s. As imagens vêm **direto do go2rtc** que roda no Ubuntu de casa. O Safari do iPad bloqueia imagem `http` dentro do painel `https`; quando isso acontece, a aba mostra o botão **Abrir câmeras**, que leva à página [`cameras.html`](cameras.html) servida pelo próprio Ubuntu (veja abaixo). **Deslize para a esquerda** para voltar. Para testar, abra o endereço com `#cameras` no fim. |
 | **Fotos** | **Deslize o painel para a esquerda** e entra o porta-retratos, trocando a foto a cada 15 s. **Deslize para a direita** para voltar. Os pontinhos no rodapé mostram em qual tela você está. Para testar, abra o endereço com `#fotos` no fim. |
 | **Relógio noturno** | Das **23h às 6h** a tela vira um relógio grande de pontos, um pouco mais apagado, com os dois pontos vermelhos (em retrato, horas em cima e minutos embaixo). **Toque** para voltar ao painel; à noite ele volta sozinho depois de 5 min sem tocar. De dia, um toque no painel abre o relógio e outro fecha. |
 | **Senha** | Na primeira vez o iPad pede a senha e se lembra dela. |
@@ -65,14 +64,14 @@ Detalhes que fazem diferença no iPad 2:
 | [AwesomeAPI](https://docs.awesomeapi.com.br) e, de reserva, [PTAX do Banco Central](https://dadosabertos.bcb.gov.br) | Cotação do dólar. Se a AwesomeAPI recusar (limite de uso), vale a PTAX, que muda uma vez por dia. | Não. |
 | [Google Drive](https://drive.google.com) + Google Cloud | Pasta com as fotos do porta-retratos, lida por uma **conta de serviço** só com permissão de leitura. | Sim: segredos `GDRIVE_CREDENCIAIS` e `GDRIVE_PASTA`. |
 | [Calendário do iCloud](https://www.icloud.com/calendar) | Próximos compromissos de uma agenda da Apple, pelo link de **Calendário Público**. | Sim: segredo `AGENDA_APPLE_URL`. |
-| [go2rtc](https://github.com/AlexxIT/go2rtc) (em casa) | Lê as câmeras e entrega uma foto JPEG por pedido (`/api/frame.jpeg`), formato que o Safari 9 mostra. O iPad fala direto com ele pela rede de casa; endereços e nomes das câmeras ficam em `CONFIG` no topo de `app.js`. | Não. Precisa estar ligado em casa. |
+| [go2rtc](https://github.com/AlexxIT/go2rtc) (em casa) | Lê as câmeras e entrega uma foto JPEG por pedido (`/api/frame.jpeg`). Só a página de câmeras do Ubuntu usa (veja abaixo); o painel não. | Não. Precisa estar ligado em casa. |
 | [Let's Encrypt](https://letsencrypt.org) | Certificado do GitHub Pages. O iPad precisa da raiz ISRG Root X1 instalada (veja abaixo). | Não. |
 
 ## Como os arquivos se encaixam
 
 | Arquivo | Papel |
 | --- | --- |
-| [`index.html`](index.html) | Estrutura das telas: câmeras, painel, fotos, relógio noturno e senha. |
+| [`index.html`](index.html) | Estrutura das telas: painel, fotos, relógio noturno e senha. |
 | [`app.js`](app.js) | Tudo que roda no iPad: relógio, troca de telas, leitura e decifragem de `dados.txt`. Ajustes da tela no objeto `CONFIG`, no topo. |
 | [`style.css`](style.css) | Tema "Pontos": fundo preto pontilhado, cartões com moldura de pontos e um acento vermelho, com cores de reserva para o Safari antigo. O relógio e a temperatura são desenhados em bolinhas por `letreiro()` em `app.js`. |
 | [`relogio.html`](relogio.html) | Relógio de cartões sozinho, para o iPhone (estilo e script dentro do próprio arquivo). |
@@ -207,8 +206,8 @@ python3 -m http.server 8000      # abra http://localhost:8000
 
 ## Página de câmeras no Ubuntu de casa
 
-[`cameras.html`](cameras.html) é a mesma tela de câmeras, sozinha e em `http`,
-para o iPad não bloquear as imagens. Ela busca as fotos no go2rtc da mesma
+[`cameras.html`](cameras.html) é uma página de câmeras à parte, fora do painel,
+em `http` para o iPad não bloquear as imagens. Ela busca as fotos no go2rtc da mesma
 máquina (porta 1984). Um servidorzinho do Python a entrega na porta 8080 e
 baixa a versão mais nova do GitHub sempre que o Ubuntu liga:
 
