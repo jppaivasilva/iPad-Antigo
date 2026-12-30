@@ -226,9 +226,8 @@
   <rect x="530" y="958" width="430" height="64" rx="12" fill="#1a1012" stroke="#ff453a" stroke-dasharray="6 5"/>
   <text x="548" y="980" font-size="10.5" font-weight="700" letter-spacing="1" fill="#ff6961">CÂMERAS · SÓ NO WI-FI DE CASA</text>
   <text x="548" y="998" font-size="12.5" fill="#f2f2f7">go2rtc no Ubuntu de casa → uma foto por pedido</text>
-  <text x="548" y="1013" font-size="11" fill="#a1a1aa">tela à esquerda do painel · nada passa pelo GitHub</text>
+  <text x="548" y="1013" font-size="11" fill="#a1a1aa">página própria no Ubuntu (:8080), fora do painel</text>
   <path d="M745,956 V934" stroke="#ff453a" stroke-width="1.8" stroke-dasharray="6 5" fill="none" marker-end="url(#seta-v)"/>
-  <text x="36" y="985" font-size="11.5" fill="#a1a1aa">Telas do iPad: câmeras ← painel → fotos (deslize).</text>
 
   <!-- rodapé -->
   <text x="36" y="1044" font-size="11.5" fill="#8e8e93">A hora vem do servidor (cabeçalho Date) e o fuso da cidade, porque o iOS 9 ainda acha que o Brasil tem horário de verão.</text>
