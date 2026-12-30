@@ -232,7 +232,7 @@ FIM
 sudo systemctl enable --now painel-cameras
 ```
 
-No iPad, abra `http://192.168.16.31:8080/` e use **Compartilhar › Adicionar à
+No iPad, abra `http://192.168.16.200:8080/` e use **Compartilhar › Adicionar à
 Tela de Início** para ter o ícone **Câmeras** em tela cheia. Depois de mudar
 `cameras.html` no GitHub, `sudo systemctl restart painel-cameras` pega a versão
 nova.

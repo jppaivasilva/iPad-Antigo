@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Câmeras">
 <!--
   Página só de câmeras, para rodar em casa (não no GitHub Pages).
-  O Ubuntu serve este arquivo em http://192.168.16.31:8080/ e o go2rtc
+  O Ubuntu serve este arquivo em http://192.168.16.200:8080/ e o go2rtc
   fica na porta 1984 da mesma máquina. Como tudo é http, o Safari 9 do
   iPad não bloqueia as imagens (dentro do painel https ele bloqueia).
   ES5 puro, mesmo visual "Pontos" do painel. Veja o README.
@@ -88,7 +88,7 @@ body {
   'use strict';
   var CONFIG = {
     // go2rtc na mesma máquina que serve esta página, porta 1984
-    go2rtc: 'http://' + (location.hostname || '192.168.16.31') + ':1984',
+    go2rtc: 'http://' + (location.hostname || '192.168.16.200') + ':1984',
     cameras: [
       { nome: 'Garagem', src: 'garagem_sd' },
       { nome: 'Portão', src: 'portao1_sd' },
